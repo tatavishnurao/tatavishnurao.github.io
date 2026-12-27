@@ -25,8 +25,8 @@
 .dg .hair{stroke:var(--rule);stroke-width:1}
 .dg .mk-m{fill:var(--muted)}.dg .mk-l{fill:var(--link)}.dg .mk-a{fill:var(--accent)}
 </style><rect width="960" height="468" fill="#131211"/>
-<title id="gp-title">GlyphPortrait semantic micrography pipeline</title>
-<desc id="gp-desc">A portrait is split into semantic regions, vectorized into contours and text lanes, laid out as words on SVG paths, and rendered to a master SVG and a PNG with metrics.</desc>
+<title id="gp-title">GlyphPortrait v1.0.0 pipeline</title>
+<desc id="gp-desc">The photo gives a face, a person mask, a tone map and a direction field. The large name and keywords are placed first and evenly spaced lines are traced around them. Words are set on the lines, drawn, compared with the tone map and corrected in a few passes. The result is a master SVG and a PNG drawn from it. In the test against straight rows of the same words, the default design does not pass.</desc>
 <defs>
 <marker id="gp-m" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="mk-m" points="0 0, 8 3, 0 6"/></marker>
 </defs>
@@ -35,73 +35,81 @@
 <path class="ar" d="M336 196 H368" marker-end="url(#gp-m)"/>
 <path class="ar" d="M536 196 H568" marker-end="url(#gp-m)"/>
 <path class="ar" d="M720 196 H752" marker-end="url(#gp-m)"/>
-<path class="ar" d="M844 244 V292" marker-end="url(#gp-m)"/>
+<path class="ar" d="M88 148 V76 Q88 68 96 68 H536" marker-end="url(#gp-m)"/>
+<path class="ar" d="M644 116 V148" marker-end="url(#gp-m)"/>
+<path class="ar" d="M812 244 V292" marker-end="url(#gp-m)"/>
+<path class="ar ar-d" d="M876 292 V244" marker-end="url(#gp-m)"/>
 <path class="ar" d="M752 340 H712" marker-end="url(#gp-m)"/>
 <path class="ar" d="M520 340 H480" marker-end="url(#gp-m)"/>
-<path class="ar ar-d" d="M736 68 H836 Q844 68 844 76 V148" marker-end="url(#gp-m)"/>
+<path class="ar" d="M288 340 H256" marker-end="url(#gp-m)"/>
 
-<rect class="lb" x="760" y="48" width="52" height="12" rx="2"/><text class="lt" x="786" y="57" text-anchor="middle">PLANNED</text>
+<rect class="lb" x="270" y="62" width="44" height="12" rx="2"/><text class="lt" x="292" y="71" text-anchor="middle">WORDS</text>
+<text class="lt" x="868" y="271" text-anchor="end">CORRECT</text>
 
-<rect class="box box-d" x="520" y="20" width="216" height="96" rx="6"/>
-<text class="ey" x="532" y="38">NEXT</text>
-<text class="nm" x="532" y="62">Field + boundary lanes</text>
-<text class="sb" x="532" y="78">2-RoSy-like field</text>
-<text class="sb" x="532" y="90">boundary-parallel lanes</text>
-<text class="sb" x="532" y="102">stronger segmentation</text>
+<rect class="box" x="536" y="20" width="216" height="96" rx="6"/>
+<text class="ey" x="548" y="38">LARGE TEXT</text>
+<text class="nm" x="548" y="62">Name + keywords</text>
+<text class="sb" x="548" y="78">placed first</text>
+<text class="sb" x="548" y="92">lines go around them</text>
 
 <rect class="box" x="24" y="148" width="128" height="96" rx="6"/>
 <text class="ey" x="36" y="166">INPUT</text>
-<text class="nm" x="36" y="190">Portrait photo</text>
-<text class="sb" x="36" y="206">load + resize</text>
+<text class="nm" x="36" y="190">Photo + words</text>
+<text class="sb" x="36" y="206">crop or pad</text>
+<text class="sb" x="36" y="220">to the canvas</text>
 
 <rect class="box" x="184" y="148" width="152" height="96" rx="6"/>
-<text class="ey" x="196" y="166">ANALYSIS</text>
-<text class="nm" x="196" y="190">Subject + edges</text>
-<text class="sb" x="196" y="206">luminance, edge map</text>
-<text class="sb" x="196" y="220">subject mask</text>
+<text class="ey" x="196" y="166">PREP</text>
+<text class="nm" x="196" y="190">Face + person mask</text>
+<text class="sb" x="196" y="206">face landmarks</text>
+<text class="sb" x="196" y="220">quality checks</text>
 
 <rect class="box" x="368" y="148" width="168" height="96" rx="6"/>
-<text class="ey" x="380" y="166">SEMANTIC</text>
-<text class="nm" x="380" y="190">Raster regions</text>
-<text class="sb" x="380" y="206">skin, shadow, clothing</text>
-<text class="sb" x="380" y="220">highlights, outline</text>
+<text class="ey" x="380" y="166">MEASURE</text>
+<text class="nm" x="380" y="190">Tone map + field</text>
+<text class="sb" x="380" y="206">how bright each place is</text>
+<text class="sb" x="380" y="220">which way lines run</text>
 
 <rect class="box" x="568" y="148" width="152" height="96" rx="6"/>
-<text class="ey" x="580" y="166">VECTOR</text>
-<text class="nm" x="580" y="190">Region contours</text>
-<text class="sb" x="580" y="206">vectorized masks</text>
+<rect class="tint box-acc" x="568" y="148" width="152" height="96" rx="6"/>
+<text class="ey" x="580" y="166">LINES</text>
+<text class="nm" x="580" y="190">Evenly spaced lines</text>
+<text class="sb" x="580" y="206">outline band first</text>
+<text class="sb" x="580" y="220">then the body</text>
 
 <rect class="box" x="752" y="148" width="184" height="96" rx="6"/>
-<rect class="tint box-acc" x="752" y="148" width="184" height="96" rx="6"/>
-<text class="ey" x="764" y="166">LANES</text>
-<text class="nm" x="764" y="190">Region lanes</text>
-<text class="sb" x="764" y="206">PCA scanlines + contours</text>
-<text class="sb" x="764" y="220">oriented and ordered</text>
+<text class="ey" x="764" y="166">TYPE</text>
+<text class="nm" x="764" y="190">Words on lines</text>
+<text class="sb" x="764" y="206">size, weight, brightness</text>
+<text class="sb" x="764" y="220">SVG text paths</text>
 
 <rect class="box" x="752" y="292" width="184" height="96" rx="6"/>
-<text class="ey" x="764" y="310">TYPE</text>
-<text class="nm" x="764" y="334">Words on paths</text>
-<text class="sb" x="764" y="350">hero/region/texture/anchor</text>
+<text class="ey" x="764" y="310">CHECK</text>
+<text class="nm" x="764" y="334">Draw and compare</text>
+<text class="sb" x="764" y="350">against the tone map</text>
+<text class="sb" x="764" y="364">a few passes</text>
 
 <rect class="box" x="520" y="292" width="192" height="96" rx="6"/>
 <rect class="tint box-acc" x="520" y="292" width="192" height="96" rx="6"/>
 <text class="ey" x="532" y="310">MASTER</text>
 <text class="nm" x="532" y="334">SVG, text stays text</text>
-<text class="sb" x="532" y="350">current_best.svg</text>
+<text class="sb" x="532" y="350">no photo pixels inside</text>
 
 <rect class="box" x="288" y="292" width="192" height="96" rx="6"/>
-<text class="ey" x="300" y="310">CHECK</text>
-<text class="nm" x="300" y="334">PNG + metrics</text>
-<text class="sb" x="300" y="350">current_best.png</text>
-<text class="sb" x="300" y="364">edge recall, debug</text>
+<text class="ey" x="300" y="310">RENDER</text>
+<text class="nm" x="300" y="334">PNG from the SVG</text>
+<text class="sb" x="300" y="350">drawn with resvg</text>
 
-<text class="co" x="24" y="338">SVG is the master.</text>
-<text class="co" x="24" y="356">PNG is a render.</text>
+<rect class="box box-ext" x="24" y="292" width="232" height="96" rx="6"/>
+<text class="ey" x="36" y="310">TEST</text>
+<text class="nm" x="36" y="334">Against straight rows</text>
+<text class="sb" x="36" y="350">same photo, words and mask</text>
+<text class="sb" x="36" y="364">default design does not pass</text>
 
 <line class="hair" x1="24" y1="420" x2="936" y2="420"/>
 <text class="eyc" x="24" y="446">LEGEND</text>
-<line class="ar" x1="104" y1="442" x2="136" y2="442" marker-end="url(#gp-m)"/><text class="lt" x="146" y="445">Shipped path</text>
-<line class="ar ar-d" x1="272" y1="442" x2="304" y2="442" marker-end="url(#gp-m)"/><text class="lt" x="314" y="445">Planned path</text>
+<line class="ar" x1="104" y1="442" x2="136" y2="442" marker-end="url(#gp-m)"/><text class="lt" x="146" y="445">Main path</text>
+<line class="ar ar-d" x1="272" y1="442" x2="304" y2="442" marker-end="url(#gp-m)"/><text class="lt" x="314" y="445">Correction pass</text>
 <rect class="box" x="448" y="436" width="22" height="12" rx="3"/><rect class="tint box-acc" x="448" y="436" width="22" height="12" rx="3"/><text class="lt" x="480" y="445">Focal stage</text>
-<rect class="box box-d" x="640" y="436" width="22" height="12" rx="3"/><text class="lt" x="672" y="445">Planned stage</text>
+<rect class="box box-ext" x="640" y="436" width="22" height="12" rx="3"/><text class="lt" x="672" y="445">Evaluation, not part of a render</text>
 </svg>
