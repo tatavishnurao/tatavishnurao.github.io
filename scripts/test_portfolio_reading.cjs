@@ -44,6 +44,16 @@ const output = process.env.CAPTURE_DIR || '/tmp/portfolio-review';
   assert.equal(await page.locator('#timely-companion').getAttribute('data-still'),'true');
   await context.close();
  }
+ // Leaving an article straight for the landing page: the portrait must be sized for the landing layout, not the reading column.
+ for(const [width,height] of [[1440,900],[1100,800],[390,844]]){
+  const context=await browser.newContext({viewport:{width,height}}),page=await context.newPage();
+  page.on('pageerror',e=>errors.push(e.message));
+  const portrait=()=>page.locator('#portrait-canvas').evaluate(c=>({bitmap:c.width/Math.min(devicePixelRatio||1,2),shown:c.getBoundingClientRect().width}));
+  await page.goto(base+'#nvidia-architectures');await page.waitForFunction(()=>document.documentElement.classList.contains('hasrail'));
+  await page.evaluate(()=>document.getElementById('nav-portfolio').click());await page.waitForSelector('#portrait-canvas');await page.waitForTimeout(300);
+  const size=await portrait();assert(Math.abs(size.bitmap-size.shown)<=1,`Portrait stretched at ${width}: drawn for ${size.bitmap}px, shown at ${size.shown}px`);
+  await context.close();
+ }
  assert.deepEqual(errors,[]);fs.writeFileSync(`${output}/results.json`,JSON.stringify(results,null,2));console.log(JSON.stringify({passed:results.length,errors,output}));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
