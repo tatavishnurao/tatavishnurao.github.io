@@ -791,6 +791,15 @@ html.hasrail #brail{display:block;position:fixed;left:14px;top:20px;bottom:20px;
  html.hasrail #brail{left:14px;width:180px}
 }
 html.hasrail .blog-body h2{text-align:center}
+/* phones and portrait tablets: the trays get the rest of the first screen */
+@media(max-aspect-ratio:1/1){html.hasrail .blog-header{min-height:100vh;min-height:100svh}}
+/* phone held sideways: title on the left, trays on the right */
+@media(orientation:landscape) and (max-height:520px){
+ html.hasrail .blog-header{min-height:100vh;min-height:100svh;align-items:flex-start;text-align:left}
+ html.hasrail .blog-header>*{max-width:min(44vw,380px)}
+ html.hasrail .blog-header h1{font-size:30px!important}
+}
+#bsky.tour:after{display:none}
 @media(min-width:760px){html.hasrail #bsky:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--bg) 0,var(--bg) 190px,transparent 340px)}}
 /* clean opening: outline appears at the first heading */
 html.hasrail :is(#brail,#bbar){transition:opacity .6s,visibility .6s}
@@ -846,7 +855,7 @@ function sync(){
  const btn=h=>`<button type="button" data-go="${h.id}">${esc(h.textContent.trim().replace(/:$/,''))}</button>`;
  rail.innerHTML='<div id="bpct"></div><ul>'+groups.map(([h,k])=>`<li>${btn(h)}${k.length?'<ul>'+k.map(x=>'<li>'+btn(x)+'</li>').join('')+'</ul>':''}</li>`).join('')+'</ul>';
  heads=[...rail.querySelectorAll('[data-go]')].map(b=>({b,el:document.getElementById(b.dataset.go)}));
- cur=null;running=false;root.classList.add('hasrail');dispatchEvent(new Event('resize'));spy();
+ cur=null;running=false;root.classList.add('hasrail');window.skyReset&&skyReset();dispatchEvent(new Event('resize'));spy();
 }
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;e.stopPropagation();sheet(false);document.getElementById(b.dataset.go).scrollIntoView({behavior:'instant'});spy()});
 bar.addEventListener('click',()=>sheet(!root.classList.contains('sheet')));
@@ -892,7 +901,7 @@ function shell(){const[a,b,c,d,y0,y1,y2]=t;poly([[a,y0],[b,y0],[d,y1],[c,y1]],'#
  poly([[c-16,y1],[d+16,y1],[d+12,y2],[c-10,y2]],'#08090d',rgb(STEEL,.6),1.6);line([[c-8,y1+42],[d+10,y1+42]],STEEL,.4,1.2);line([[c-8,y1+74],[d+10,y1+74]],STEEL,.22,1.2);
  for(let i=1;i<9;i++)disc(c+(d-c)*i/9,y1-18,2.4,ICE,.55);
  for(const[x,s]of[[c-16,-1],[d+16,1]])line([[x,y1+6],[x+s*24,y1+4],[x+s*30,y1-12]],STEEL,.7,4)}
-function build(){g=still.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(S,0,0,S,OX,OY);paths=[];leds=[];seed=7;
+function build(){g=still.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,still.width,still.height);g.setTransform(S,0,0,S,OX,OY);paths=[];leds=[];seed=7;
  /* left: eight accelerators, two processors, memory */
  t=TR[0];shell();box(392,716,500,44,STEEL,.3,.03);
  for(let r=0;r<2;r++)for(let i=0;i<4;i++){const x=(r?403:389)+i*134,y=r?858:771;box(x,y,116,76,STEEL,.6,.07);speck(x+4,y+4,108,68,70,STEEL,.6);
@@ -935,19 +944,50 @@ function build(){g=still.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRec
  route([[1884,1232],[1878,1190],[1900,1170],[1975,1170],[1992,1196],[2004,1236]],CU,3);
  for(const x0 of[1762,2190])for(let i=0;i<7;i++)for(let j=0;j<4;j++){g.fillStyle=rgb(GRN,.75);g.fillRect(x0+i*16+j*2,1354+j*13,11,8)}
  /* soft bloom */
- low.width=Math.max(2,W/7|0);low.height=Math.max(2,H/7|0);const l=low.getContext('2d');l.imageSmoothingQuality='high';l.drawImage(still,0,0,low.width,low.height);
- g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.globalAlpha=.55;g.imageSmoothingQuality='high';g.drawImage(low,0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-function frame(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(still,0,0);ctx.setTransform(S,0,0,S,OX,OY);ctx.globalCompositeOperation='lighter';g=ctx;
+ low.width=Math.max(2,still.width/7|0);low.height=Math.max(2,still.height/7|0);const l=low.getContext('2d');l.imageSmoothingQuality='high';l.drawImage(still,0,0,low.width,low.height);
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.globalAlpha=.55;g.imageSmoothingQuality='high';g.drawImage(low,0,0,still.width,still.height);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+/* view = world-to-screen transform. Wide screens show the baked layer as is; narrow ones move a camera over it */
+const SHOTS=[[300,2360],[310,1080],[945,1712],[1562,2350]],HOLD=[2.4,3.8,3.8,3.8],MOVE=1.1;
+let tour=false,side=false,box2=null,shot=0,clock=0,from=0,dpr=1,view={s:1,x:0,y:0};
+function aim(i){const[a,b]=SHOTS[i];return{cx:(a+b)/2,cy:1048,s:Math.min(box2.w/(b-a),box2.h/800)}}
+function camera(){const k=RM.matches?1:Math.min(1,clock/MOVE),e=k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2,p=aim(from),q=aim(shot),sc=p.s*Math.pow(q.s/p.s,e);
+ view={s:sc,x:box2.x+box2.w/2-(p.cx+(q.cx-p.cx)*e)*sc,y:box2.y+box2.h/2-(p.cy+(q.cy-p.cy)*e)*sc}}
+function go(i){if(!tour)return;from=shot;shot=(i+SHOTS.length)%SHOTS.length;clock=0;if(!raf)frame()}
+function frame(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
+ if(tour){camera();const k=view.s/S;ctx.imageSmoothingQuality='high';ctx.drawImage(still,view.x-OX*k,view.y-OY*k,still.width*k,still.height*k)}else{view={s:S,x:OX,y:OY};ctx.drawImage(still,0,0)}
+ ctx.setTransform(view.s,0,0,view.s,view.x,view.y);ctx.globalCompositeOperation='lighter';g=ctx;
  for(const p of paths){for(let h=(T*p.v+p.o)%p.gap;h<p.L;h+=p.gap){let i=1;for(let k=0;k<6;k++){const at=h-k*7;if(at<0)break;while(i<p.d.length-1&&p.d[i]<at)i++;while(i>1&&p.d[i-1]>at)i--;
      const u=(at-p.d[i-1])/(p.d[i]-p.d[i-1]||1),a=p.s[i-1],b=p.s[i];disc(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,4.2-k*.5,p.c===BLUE?ICE:'255,214,170',.85-k*.13)}}}
  for(const l of leds){const a=Math.max(0,Math.sin(T*l.v+l.p));disc(l.x,l.y,l.r*2.6,l.c,.16*a)}
+ ctx.setTransform(1,0,0,1,0,0);
+ if(tour){ctx.globalCompositeOperation='destination-in';
+  if(side){const m=ctx.createLinearGradient(box2.x-28,0,box2.x+8,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'#000');ctx.fillStyle=m;ctx.fillRect(0,0,W,H)}
+  ctx.globalCompositeOperation='source-over';
+  for(let i=1;i<4;i++)disc(box2.x+box2.w/2+(i-2)*14*dpr,box2.y+box2.h+12*dpr,(i===shot?3.2:2)*dpr,ICE,i===shot?.95:.35)}
  ctx.globalCompositeOperation='source-over'}
-function size(){const d=Math.min(devicePixelRatio||1,2),cw=cv.clientWidth||innerWidth,ch=cv.clientHeight||innerHeight,w=Math.round(cw*d),h=Math.round(ch*d);if(w===W&&h===H&&cv.dataset.l===inset())return;
- cv.dataset.l=inset();W=cv.width=still.width=w;H=cv.height=still.height=h;const l=+cv.dataset.l*d,aw=W-l;
- S=Math.min(aw/2120,H*.56/800);OX=l+aw/2-1335*S;OY=H-1452*S-(W<H?64*d:0);build();frame()}
-function inset(){return "0";const r=document.getElementById('brail');return String(r&&r.offsetWidth&&innerWidth>=760&&innerWidth<1240?r.offsetWidth+20:0)}
-function tick(n){raf=requestAnimationFrame(tick);if(n-last<32)return;T+=Math.min(.05,(n-last)/1000);last=n;frame()}
+/* where the trays may sit: under the byline in portrait, beside the title when sideways */
+function place(){const parts=[...document.querySelectorAll('.blog-header>*')];if(!parts.length)return false;
+ const r=parts.map(e=>{const range=document.createRange();range.selectNodeContents(e);return range.getBoundingClientRect()}),cw=cv.clientWidth,ch=cv.clientHeight;
+ let x,y,w,h;if(side){x=Math.max(...r.map(q=>q.right))+24;y=8;w=cw-x-12;h=ch-44}else{x=0;y=Math.max(...r.map(q=>q.bottom))+scrollY+14;w=cw;h=ch-y-30}
+ h=Math.max(h,160);w=Math.max(w,160);box2={x:x*dpr,y:y*dpr,w:w*dpr,h:h*dpr};return true}
+function size(){dpr=Math.min(devicePixelRatio||1,2);const cw=cv.clientWidth||innerWidth,ch=cv.clientHeight||innerHeight,w=Math.round(cw*dpr),h=Math.round(ch*dpr);
+ side=cw>ch&&ch<=520;const wasTour=tour;tour=(cw<=ch||side)&&cv.clientWidth>0;
+ if(w!==W||h!==H){W=cv.width=w;H=cv.height=h}
+ if(tour&&!place())tour=false;cv.parentNode.classList.toggle('tour',tour);
+ let bw=W,bh=H,bs,bx,by;
+ if(tour){bs=aim(1).s;if(wasTour&&Math.abs(bs/S-1)<.08){frame();return}bw=Math.ceil(2120*bs);bh=Math.ceil(830*bs);bx=-270*bs;by=-640*bs}
+ else{bs=Math.min(W/2120,H*.56/800);bx=W/2-1335*bs;by=H-1452*bs-(W<H?64*dpr:0);if(!wasTour&&bs===S&&bx===OX&&by===OY&&still.width===W&&still.height===H){frame();return}}
+ S=bs;OX=bx;OY=by;still.width=bw;still.height=bh;build();frame()}
+function tick(n){raf=requestAnimationFrame(tick);if(n-last<32)return;const dt=Math.min(.05,(n-last)/1000);T+=dt;clock+=dt;last=n;
+ if(tour&&clock>HOLD[shot]+MOVE)go(shot+1);frame()}
 function play(){cancelAnimationFrame(raf);raf=0;if(on&&!RM.matches&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick)}}
+/* tap or swipe the title screen to move between trays */
+let tx=null,ty=0;const onTitle=e=>tour&&e.target.closest&&e.target.closest('.blog-header')&&!e.target.closest('a,button');
+addEventListener('click',e=>{if(onTitle(e))go(shot+1)});
+addEventListener('touchstart',e=>{tx=onTitle(e)?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)go(shot+(dx<0?1:-1))},{passive:true});
+window.skyReset=()=>{shot=from=0;clock=MOVE};
+document.fonts.ready.then(size);
 window.skyRun=v=>{on=v;play()};addEventListener('resize',size);document.addEventListener('visibilitychange',play);RM.addEventListener('change',play);
 size();window.onSkyReady&&onSkyReady();
 
